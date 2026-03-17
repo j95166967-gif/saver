@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legends Never Die - Roster</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
+        
+        body { margin: 0; background: #010a13; color: #f0e6d2; font-family: 'Noto Sans KR', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        .bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, #1e2328 0%, #010a13 100%); z-index: -1; }
+        
+        /* 시작 오버레이 */
+        #overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(1, 10, 19, 0.98); z-index: 100; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; }
+        .start-btn { padding: 15px 40px; border: 2px solid #c8aa6e; color: #c8aa6e; background: transparent; font-size: 1.2rem; font-weight: bold; cursor: pointer; transition: 0.3s; letter-spacing: 2px; }
+        .start-btn:hover { background: #c8aa6e; color: #010a13; }
+
+        /* 음량 조절 컨트롤 */
+        .volume-ctrl { position: absolute; top: 20px; right: 20px; display: flex; align-items: center; gap: 10px; background: rgba(0,0,0,0.5); padding: 8px 15px; border-radius: 20px; border: 1px solid rgba(200,170,110,0.3); }
+        .volume-ctrl label { font-size: 0.8rem; color: #c8aa6e; }
+        input[type=range] { cursor: pointer; accent-color: #c8aa6e; width: 80px; }
+
+        .card { width: 90%; max-width: 400px; text-align: center; border: 1px solid #c8aa6e; background: rgba(0, 0, 0, 0.95); padding: 30px 20px; box-shadow: 0 0 40px rgba(200, 170, 110, 0.4); border-radius: 5px; }
+        .title { color: #c8aa6e; letter-spacing: 4px; font-size: 0.8rem; margin-bottom: 15px; opacity: 0.8; font-weight: bold; }
+        
+        #display { height: 200px; display: flex; flex-direction: column; justify-content: center; }
+        .role { font-size: 1.2rem; font-weight: 700; margin: 0; letter-spacing: 2px; }
+        .name { font-size: 3.5rem; font-weight: 900; margin: 5px 0; background: linear-gradient(to bottom, #f0e6d2, #c8aa6e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .desc { font-size: 1rem; color: #a09b8c; line-height: 1.4; font-style: italic; word-break: keep-all; }
+
+        .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 25px; }
+        button.pos-btn { background: rgba(200, 170, 110, 0.05); border: 1px solid #c8aa6e; color: #c8aa6e; padding: 12px 5px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+        button.pos-btn.active { background: #c8aa6e; color: #010a13; box-shadow: 0 0 15px #c8aa6e; }
+
+        .fade { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="overlay" onclick="startApp()">
+        <button class="start-btn">ENTER THE RIFT</button>
+        <p style="color: #c8aa6e; margin-top: 15px; font-size: 0.8rem;">웅장한 사운드가 시작됩니다</p>
+    </div>
+
+    <div class="bg"></div>
+
+    <div class="volume-ctrl">
+        <label>VOL</label>
+        <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.5">
+    </div>
+
+    <audio id="bgm" loop>
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card">
+        <div class="title">TEAM ROSTER ACTIVE</div>
+        <div id="display" class="fade">
+            <p id="role" class="role" style="color:#00bcff;">TOP</p>
+            <h1 id="name" class="name">이 영 진</h1>
+            <p id="desc" class="desc">"팀의 뿌리, 흔들리지 않는 철벽의 수호자"</p>
+        </div>
+        <div class="btn-grid">
+            <button onclick="show(0)" class="pos-btn active">TOP</button>
+            <button onclick="show(1)" class="pos-btn">JNG</button>
+            <button onclick="show(2)" class="pos-btn">MID</button>
+            <button onclick="show(3)" class="pos-btn">ADC</button>
+            <button onclick="show(4)" class="pos-btn">SUP</button>
+        </div>
+    </div>
+
+    <script>
+        const bgm = document.getElementById('bgm');
+        const volSlider = document.getElementById('volumeSlider');
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        // 1. 초기 볼륨 설정 및 조절 이벤트
+        bgm.volume = 0.5;
+        volSlider.addEventListener('input', (e) => {
+            bgm.volume = e.target.value;
+        });
+
+        // 2. 앱 시작 (카톡 보안 해제)
+        function startApp() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            bgm.play().catch(err => alert("파일을 찾을 수 없습니다. HTML과 MP3 파일이 같은 폴더에 있는지 확인해주세요!"));
+            document.getElementById('overlay').style.display = 'none';
+        }
+
+        // 3. 버튼 클릭 효과음 (Web Audio)
+        function playClickSound() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        }
+
+        const p = [
+            { r: 'TOP', n: '이 영 진', d: '"팀의 뿌리, 흔들리지 않는 철벽의 수호자"', c: '#00bcff' },
+            { r: 'JUNGLE', n: '허 원 준', d: '"어둠 속의 설계자, 승리의 길을 개척하는 자"', c: '#ff4655' },
+            { r: 'MID', n: '주 성 우', d: '"협곡의 지배자, 모든 변수를 창출하는 에이스"', c: '#f5d328' },
+            { r: 'ADC', n: '강 현 민', d: '"최종 병기, 멈추지 않는 화력의 중심"', c: '#00ffa3' },
+            { r: 'SUPPORT', n: '제 성 호', d: '"승리의 눈, 판을 짜고 아군을 지키는 조력자"', c: '#c8aa6e' }
+        ];
+
+        function show(i) {
+            playClickSound();
+            const el = document.getElementById('display');
+            el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
+            document.getElementById('role').innerText = p[i].r;
+            document.getElementById('role').style.color = p[i].c;
+            document.getElementById('name').innerText = p[i].n;
+            document.getElementById('desc').innerText = p[i].d;
+            const btns = document.querySelectorAll('.pos-btn');
+            btns.forEach((b, idx) => b.classList.toggle('active', idx === i));
+        }
+    </script>
+</body>
+</html>
